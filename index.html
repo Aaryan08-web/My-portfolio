@@ -93,44 +93,44 @@
     outline-offset:3px;
   }
 
-  /* ---------- Apple-style floating Dock navbar ---------- */
+  /* ---------- Apple-style top-center floating Dock navbar ---------- */
   .apple-dock-wrap{
-    position:fixed; left:0; right:0; bottom:14px;
+    position:fixed; left:0; right:0; top:14px;
     z-index:40; padding:0 12px;
-    display:flex; justify-content:center; align-items:flex-end;
+    display:flex; justify-content:center; align-items:flex-start;
     pointer-events:none;
-    opacity:0; transition:opacity .6s cubic-bezier(.22,.61,.36,1);
+    opacity:0; transition:opacity .55s cubic-bezier(.22,.61,.36,1);
   }
   .apple-dock-wrap.revealed{ opacity:1; }
   .apple-dock-row{
-    pointer-events:auto; display:flex; align-items:flex-end;
-    height:58px; max-width:100%; overflow:visible; scrollbar-width:none;
+    pointer-events:auto; display:flex; align-items:flex-start;
+    height:60px; max-width:100%; overflow:visible; scrollbar-width:none;
   }
   .apple-dock{
-    margin:0 auto; display:flex; width:fit-content; align-items:flex-end;
-    gap:12px; height:58px; padding:0 14px 9px;
-    border-radius:18px;
-    background:rgba(13,20,36,0.9);
-    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-    border:1px solid var(--border);
-    box-shadow:0 16px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(59,130,246,0.1);
+    margin:0 auto; display:flex; width:fit-content; align-items:flex-start;
+    gap:12px; height:60px; padding:10px 10px 10px;
+    border-radius:0;
+    background:transparent;
+    border:none;
+    box-shadow:none;
   }
   .dock-item{
     position:relative; display:inline-flex; align-items:center; justify-content:center;
     width:40px; height:40px; flex-shrink:0; border-radius:50%;
-    background:var(--panel); border:1px solid var(--border); color:var(--text-dim);
+    background:rgba(7,11,20,0.45); border:1px solid transparent; color:var(--text-dim);
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
     transition:color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     will-change:width, height;
   }
   .dock-item:hover, .dock-item:focus-visible{
-    color:var(--text); border-color:rgba(59,130,246,0.65); background:var(--panel-2);
+    color:var(--text); border-color:rgba(59,130,246,0.55); background:rgba(17,26,46,0.72);
   }
   .dock-item.is-active{
-    color:var(--accent); border-color:var(--accent); background:var(--panel-2);
-    box-shadow:0 0 18px rgba(59,130,246,0.28);
+    color:var(--accent); border-color:rgba(59,130,246,0.8); background:rgba(17,26,46,0.68);
+    box-shadow:0 0 18px rgba(59,130,246,0.25);
   }
   .dock-item.is-active::after{
-    content:''; position:absolute; bottom:-6px; left:50%; transform:translateX(-50%);
+    content:''; position:absolute; bottom:-7px; left:50%; transform:translateX(-50%);
     width:4px; height:4px; border-radius:50%; background:var(--accent);
   }
   .dock-icon{
@@ -139,9 +139,9 @@
   }
   .dock-icon svg{ width:100%; height:100%; display:block; }
   .dock-label{
-    position:absolute; top:-34px; left:50%; transform:translateX(-50%) translateY(4px);
+    position:absolute; top:calc(100% + 10px); left:50%; transform:translateX(-50%) translateY(-4px);
     width:fit-content; white-space:pre; pointer-events:none;
-    padding:3px 9px; border-radius:7px;
+    padding:4px 10px; border-radius:7px;
     border:1px solid var(--border); background:var(--bg-2); color:var(--text);
     font-family:'IBM Plex Sans', sans-serif; font-size:0.75rem; font-weight:500; line-height:1.35;
     box-shadow:0 8px 20px rgba(0,0,0,0.45);
@@ -149,16 +149,15 @@
   }
   .dock-item:hover .dock-label,
   .dock-item:focus-visible .dock-label{
-    opacity:1; transform:translateX(-50%) translateY(-4px);
+    opacity:1; transform:translateX(-50%) translateY(2px);
   }
   @media (max-width:640px){
-    .apple-dock-wrap{ bottom:10px; padding:0 8px; }
+    .apple-dock-wrap{ top:10px; padding:0 8px; }
     .apple-dock-row{ height:52px; }
-    .apple-dock{ gap:8px; height:52px; padding:0 10px 8px; border-radius:16px; }
+    .apple-dock{ gap:8px; height:52px; padding:9px 10px 9px; border-radius:16px; }
     .dock-item{ width:34px; height:34px; }
     .dock-icon{ width:17px; height:17px; }
-    .dock-item.is-active::after{ bottom:-5px; }
-    .back-to-top{ bottom:78px; right:14px; }
+    .dock-item.is-active::after{ bottom:-6px; }
   }
 
   /* ---------- buttons ---------- */
@@ -1007,7 +1006,7 @@
     height:100%; width:0%; border-radius:999px;
     background:linear-gradient(90deg, var(--accent), var(--cyan));
     box-shadow:0 0 16px 1px rgba(34,211,238,0.55);
-    transition:width 2.6s cubic-bezier(.45,0,.2,1);
+    transition:width 1.15s cubic-bezier(.45,0,.2,1);
   }
   .preloader-bar::after{
     content:''; position:absolute; inset:0;
@@ -1783,7 +1782,9 @@
 <script>
   var reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // smooth-scroll every nav/CTA button to its target section
+  // smooth-scroll every nav/CTA button cleanly below the top-center Dock
+  var scrollLockUntil = 0;
+  var dockWrapEl = document.getElementById('apple-dock-wrap');
   document.querySelectorAll('[data-scroll-target]').forEach(function(link){
     var targetId = link.getAttribute('data-scroll-target');
     if (!targetId) return;
@@ -1791,7 +1792,9 @@
     if (!targetEl) return;
     link.addEventListener('click', function(e){
       e.preventDefault();
-      var top = targetEl.getBoundingClientRect().top + window.pageYOffset - 16;
+      var dockOffset = (dockWrapEl ? dockWrapEl.offsetTop + 64 : 80) + 12;
+      var top = targetId === '#home' ? 0 : targetEl.getBoundingClientRect().top + window.pageYOffset - dockOffset;
+      scrollLockUntil = performance.now() + 750;
       window.scrollTo({ top: Math.max(0, top), behavior: reducedMotionQuery.matches ? 'auto' : 'smooth' });
       if (targetEl.hasAttribute('tabindex')) targetEl.focus({ preventScroll: true });
     });
@@ -1817,8 +1820,8 @@
       return {
         baseSize: mobile ? 34 : 40,
         maxSize: mobile ? 46 : 70,
-        panelHeight: mobile ? 52 : 58,
-        maxRowHeight: mobile ? 66 : 92
+        panelHeight: mobile ? 52 : 60,
+        maxRowHeight: mobile ? 64 : 90
       };
     }
 
@@ -1986,13 +1989,18 @@
   });
   if ('IntersectionObserver' in window && sectionEls.length){
     var spy = new IntersectionObserver(function(entries){
+      if (performance.now() < scrollLockUntil) return;
       entries.forEach(function(entry){
         if (!entry.isIntersecting) return;
         setActiveNav('#' + entry.target.id);
       });
-    }, { rootMargin: '-45% 0px -50% 0px' });
+    }, { rootMargin: '-40% 0px -52% 0px' });
     sectionEls.forEach(function(sec){ spy.observe(sec); });
   }
+  window.addEventListener('scroll', function(){
+    if (performance.now() < scrollLockUntil) return;
+    if (window.scrollY < 80) setActiveNav('#home');
+  }, { passive: true });
 
   // back-to-top button (scroll handler throttled to one frame)
   var backToTop = document.getElementById('back-to-top');
@@ -2139,7 +2147,10 @@
       var dockWrap = document.getElementById('apple-dock-wrap');
       if (dockWrap) dockWrap.classList.add('revealed');
       document.body.style.overflow = '';
-      setTimeout(function(){ if (preloader.parentNode) preloader.parentNode.removeChild(preloader); }, 700);
+      setTimeout(function(){
+        siteContent.style.transform = 'none';
+        if (preloader.parentNode) preloader.parentNode.removeChild(preloader);
+      }, 950);
     }
 
     if (reduced){
@@ -2155,14 +2166,14 @@
       textEl.textContent = fullText.slice(0, i);
       i++;
       if (i <= fullText.length){
-        setTimeout(typeNext, 95);
+        setTimeout(typeNext, 42);
       } else {
-        setTimeout(runBar, 450);
+        setTimeout(runBar, 220);
       }
     }
 
     function runBar(){
-      var duration = 2600; // matches the CSS transition on .preloader-bar
+      var duration = 1150; // matches the CSS transition on .preloader-bar
       var start = null;
 
       // triggering the width change here starts the CSS transition —
@@ -2182,13 +2193,13 @@
           requestAnimationFrame(tick);
         } else {
           percentEl.textContent = '100%';
-          setTimeout(reveal, 450);
+          setTimeout(reveal, 240);
         }
       }
       requestAnimationFrame(tick);
     }
 
-    setTimeout(typeNext, 500);
+    setTimeout(typeNext, 220);
   })();
 
   // 3D Animated Project Cards: interactive perspective tilt and specular glare
