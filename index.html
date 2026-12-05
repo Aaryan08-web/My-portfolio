@@ -105,17 +105,21 @@
   .brand span{ color:var(--text-dim); font-family:'IBM Plex Mono'; font-size:0.88rem; }
   .navlinks{ display:flex; align-items:center; gap:clamp(16px, 2.6vw, 34px); font-size:0.92rem; letter-spacing:0.01em; }
   .navlink{
-    position:relative; color:var(--text-dim); padding:4px 0;
-    transition:color 0.3s cubic-bezier(.25,.8,.35,1);
+    position:relative; color:var(--text-dim); padding:6px 0;
+    font-weight:500;
+    transition:color 0.25s cubic-bezier(.25,.8,.35,1);
   }
   .navlink::after{
-    content:''; position:absolute; left:0; bottom:-3px; height:1.5px; width:0;
-    background:var(--accent); transition:width 0.32s cubic-bezier(.25,.8,.35,1);
+    content:''; position:absolute; left:0; bottom:-2px; height:2px; width:0;
+    border-radius:999px;
+    background:var(--accent);
+    transition:width 0.3s cubic-bezier(.25,.8,.35,1), opacity 0.25s ease;
+    opacity:0;
   }
-  .navlink:hover{ color:var(--text); }
-  .navlink:hover::after{ width:100%; }
+  .navlink:hover{ color:#93C5FD; }
+  .navlink:hover::after{ width:100%; opacity:0.45; }
   .navlink.is-active{ color:var(--text); }
-  .navlink.is-active::after{ width:100%; }
+  .navlink.is-active::after{ width:100%; opacity:1; }
   .nav-cta{ display:flex; align-items:center; gap:18px; }
 
   /* ---------- mobile menu ---------- */
@@ -1072,7 +1076,7 @@
     <nav aria-label="Main">
       <button type="button" class="brand" data-scroll-target="#home">Aashish Chippa</button>
       <div class="navlinks">
-        <button type="button" class="navlink" data-scroll-target="#home">Home</button>
+        <button type="button" class="navlink is-active" data-scroll-target="#home">Home</button>
         <button type="button" class="navlink" data-scroll-target="#about">About</button>
         <button type="button" class="navlink" data-scroll-target="#projects">Projects</button>
         <button type="button" class="navlink" data-scroll-target="#skills">Skills</button>
@@ -1801,17 +1805,25 @@
     });
   }
 
-  // highlight the section currently in view
+  // highlight the section currently in view and immediately on click
   var navLinksAll = document.querySelectorAll('.navlink, .mobile-menu button');
   var sectionEls = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+  function setActiveNav(id){
+    navLinksAll.forEach(function(link){
+      link.classList.toggle('is-active', link.getAttribute('data-scroll-target') === id);
+    });
+  }
+  navLinksAll.forEach(function(link){
+    link.addEventListener('click', function(){
+      var id = link.getAttribute('data-scroll-target');
+      if (id) setActiveNav(id);
+    });
+  });
   if ('IntersectionObserver' in window && sectionEls.length){
     var spy = new IntersectionObserver(function(entries){
       entries.forEach(function(entry){
         if (!entry.isIntersecting) return;
-        var id = '#' + entry.target.id;
-        navLinksAll.forEach(function(link){
-          link.classList.toggle('is-active', link.getAttribute('data-scroll-target') === id);
-        });
+        setActiveNav('#' + entry.target.id);
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     sectionEls.forEach(function(sec){ spy.observe(sec); });
