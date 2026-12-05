@@ -99,9 +99,10 @@
     z-index:40; padding:0 12px;
     display:flex; justify-content:center; align-items:flex-start;
     pointer-events:none;
-    opacity:0; transition:opacity .55s cubic-bezier(.22,.61,.36,1);
+    opacity:0; transform:translateY(-10px);
+    transition:opacity .7s cubic-bezier(.22,.61,.36,1), transform .7s cubic-bezier(.22,.61,.36,1);
   }
-  .apple-dock-wrap.revealed{ opacity:1; }
+  .apple-dock-wrap.revealed{ opacity:1; transform:translateY(0); }
   .apple-dock-row{
     pointer-events:auto; display:flex; align-items:flex-start;
     height:60px; max-width:100%; overflow:visible; scrollbar-width:none;
@@ -232,12 +233,13 @@
   .social-row a:hover{ color:var(--accent); border-color:var(--accent); transform:translateY(-3px); background:var(--panel-2); }
   .social-row svg{ width:19px; height:19px; }
 
-  .hero-grid > *{ animation:fadeUp 0.6s ease both; }
-  .hero-grid > *:nth-child(1){ animation-delay:.05s; }
-  .hero-grid > *:nth-child(2){ animation-delay:.15s; }
-  .hero-grid > *:nth-child(3){ animation-delay:.25s; }
-  .hero-grid > *:nth-child(4){ animation-delay:.35s; }
-  .hero-grid > *:nth-child(5){ animation-delay:.45s; }
+  html:not(.no-js) .site-content:not(.revealed) .hero-grid > *{ opacity:0; animation:none; }
+  .site-content.revealed .hero-grid > *{ animation:fadeUp 0.65s cubic-bezier(.22,.61,.36,1) both; }
+  .hero-grid > *:nth-child(1){ animation-delay:.08s; }
+  .hero-grid > *:nth-child(2){ animation-delay:.18s; }
+  .hero-grid > *:nth-child(3){ animation-delay:.28s; }
+  .hero-grid > *:nth-child(4){ animation-delay:.38s; }
+  .hero-grid > *:nth-child(5){ animation-delay:.48s; }
   @keyframes fadeUp{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:translateY(0); } }
 
   .scroll-cue{
@@ -1006,7 +1008,7 @@
     height:100%; width:0%; border-radius:999px;
     background:linear-gradient(90deg, var(--accent), var(--cyan));
     box-shadow:0 0 16px 1px rgba(34,211,238,0.55);
-    transition:width 1.15s cubic-bezier(.45,0,.2,1);
+    transition:width 2.4s cubic-bezier(.45,0,.2,1);
   }
   .preloader-bar::after{
     content:''; position:absolute; inset:0;
@@ -1021,7 +1023,7 @@
   }
 
   /* the page rises into view once the preloader finishes */
-  .site-content{ opacity:0; transform:translateY(70px); transition:opacity .9s cubic-bezier(.22,.61,.36,1), transform .9s cubic-bezier(.22,.61,.36,1); }
+  .site-content{ opacity:0; transform:translateY(70px); transition:opacity 1s cubic-bezier(.22,.61,.36,1), transform 1s cubic-bezier(.22,.61,.36,1); }
   .site-content.revealed{ opacity:1; transform:translateY(0); }
 
   @media (prefers-reduced-motion: reduce){
@@ -2150,7 +2152,7 @@
       setTimeout(function(){
         siteContent.style.transform = 'none';
         if (preloader.parentNode) preloader.parentNode.removeChild(preloader);
-      }, 950);
+      }, 1050);
     }
 
     if (reduced){
@@ -2166,14 +2168,14 @@
       textEl.textContent = fullText.slice(0, i);
       i++;
       if (i <= fullText.length){
-        setTimeout(typeNext, 42);
+        setTimeout(typeNext, 95);
       } else {
-        setTimeout(runBar, 220);
+        setTimeout(runBar, 400);
       }
     }
 
     function runBar(){
-      var duration = 1150; // matches the CSS transition on .preloader-bar
+      var duration = 2400; // matches the CSS transition on .preloader-bar
       var start = null;
 
       // triggering the width change here starts the CSS transition —
@@ -2193,13 +2195,13 @@
           requestAnimationFrame(tick);
         } else {
           percentEl.textContent = '100%';
-          setTimeout(reveal, 240);
+          setTimeout(reveal, 400);
         }
       }
       requestAnimationFrame(tick);
     }
 
-    setTimeout(typeNext, 220);
+    setTimeout(typeNext, 450);
   })();
 
   // 3D Animated Project Cards: interactive perspective tilt and specular glare
